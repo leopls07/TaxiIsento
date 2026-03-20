@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Análise de Carros — Táxi com Isenção Fiscal</title>
+  <link rel="icon" href="./assets/taxi_93979.ico" type="image/x-icon">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- ─── Header ─────────────────────────────────────────────────────────── -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="header-title">
+        <span class="header-icon">🚕</span>
+        <div>
+          <h1>Análise de Carros para Táxi</h1>
+          <p class="header-subtitle">Isenção fiscal — Março / Abril 2026</p>
+        </div>
+      </div>
+
+      <div class="mode-toggle" id="modeToggle">
+        <!-- <button class="mode-btn active" data-mode="alvara" onclick="app.setMode('alvara')">
+          <span class="mode-label">Alvará / Condutaxi</span>
+          <span class="mode-desc">Isenção de bônus de fábrica</span>
+        </button> -->
+        <button class="mode-btn" data-mode="ipi" onclick="app.setMode('ipi')">
+          <span class="mode-label">IPI + ICMS + Bônus</span>
+          <span class="mode-desc">Isenção completa — menor preço</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ─── Filtros ─────────────────────────────────────────────────────────── -->
+  <div class="filters-bar" id="filtersBar">
+    <div class="filters-inner">
+      <div class="filter-group">
+        <span class="filter-label">Marca</span>
+        <div class="filter-chips" id="brandChips"></div>
+      </div>
+      <div class="filter-group">
+        <span class="filter-label">Tipo</span>
+        <div class="filter-chips" id="typeChips"></div>
+      </div>
+      <div class="filter-group filter-search">
+        <span class="filter-label">Buscar</span>
+        <input
+          type="text"
+          id="searchInput"
+          class="search-input"
+          placeholder="marca, modelo ou versão…"
+          oninput="app.setSearch(this.value)"
+          autocomplete="off">
+        <button class="search-clear" id="searchClear" onclick="app.clearSearch()" title="Limpar busca">✕</button>
+      </div>
+      <button class="btn-clear-filters" onclick="app.clearFilters()">✕ Limpar filtros</button>
+    </div>
+  </div>
+
+  <!-- ─── Tabela principal ────────────────────────────────────────────────── -->
+  <main class="main-content">
+    <div class="table-wrapper">
+      <table class="cars-table" id="carsTable">
+        <thead>
+          <tr>
+            <th class="th-check" title="Selecionar para comparar"></th>
+            <th class="sortable" data-col="marca"        onclick="app.sort('marca')">Marca <span class="sort-icon">↕</span></th>
+            <th class="sortable" data-col="modelo"       onclick="app.sort('modelo')">Modelo <span class="sort-icon">↕</span></th>
+            <th class="sortable" data-col="versao"       onclick="app.sort('versao')">Versão <span class="sort-icon">↕</span></th>
+            <th>Motor / Câmbio</th>
+            <th>Tipo</th>
+            <th class="sortable" data-col="ano"          onclick="app.sort('ano')">Ano <span class="sort-icon">↕</span></th>
+            <th class="sortable" data-col="precoPublico" onclick="app.sort('precoPublico')">Preço Público <span class="sort-icon">↕</span></th>
+            <th>Bônus / Isenção</th>
+            <th class="sortable highlight-col" data-col="valorFinal" onclick="app.sort('valorFinal')">Valor Final <span class="sort-icon">↑</span></th>
+            <th class="sortable" data-col="desconto"     onclick="app.sort('desconto')">% Desconto <span class="sort-icon">↕</span></th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody">
+          <!-- preenchido por app.js -->
+        </tbody>
+      </table>
+    </div>
+  </main>
+
+  <!-- ─── Botão flutuante comparar ────────────────────────────────────────── -->
+  <div class="compare-float" id="compareFloat" style="display:none">
+    <button class="btn-compare" onclick="modal.openComparator()">
+      Comparar <span id="compareCount">0</span> carros selecionados →
+    </button>
+  </div>
+
+  <!-- ─── Overlay ─────────────────────────────────────────────────────────── -->
+  <div class="overlay" id="overlay" onclick="modal.close()"></div>
+
+  <!-- ─── Drawer de detalhes ──────────────────────────────────────────────── -->
+  <aside class="drawer" id="detailsDrawer" role="dialog" aria-modal="true" aria-label="Detalhes do carro">
+    <button class="drawer-close" onclick="modal.close()" title="Fechar">✕</button>
+    <div id="drawerContent"></div>
+  </aside>
+
+  <!-- ─── Modal comparador ────────────────────────────────────────────────── -->
+  <div class="comp-modal" id="compModal" role="dialog" aria-modal="true" aria-label="Comparativo de carros">
+    <div class="comp-modal-inner">
+      <button class="comp-close" onclick="modal.closeComparator()">✕ Fechar</button>
+      <div id="compContent"></div>
+    </div>
+  </div>
+
+  <!-- ─── Footer ──────────────────────────────────────────────────────────── -->
+  <footer class="footer">
+    Dados referentes a Março / Abril 2026 — sujeitos a alteração pelos fabricantes sem aviso prévio.
+    Sistema para fins informativos.
+  </footer>
+
+</div><!-- #app -->
+
+<!-- Scripts em ordem: dados → modal → app -->
+<script src="js/data.js"></script>
+<script src="js/modal.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
